@@ -1,4 +1,4 @@
-# 基于 Pi 的工业互联网 MES 系统设计与开发
+# 基于 Pi 插件体系的工业互联网 MES 系统设计与开发
 
 > 本科毕业设计项目 · 第 12 周（开题与规格阶段）
 
@@ -8,7 +8,8 @@
 |---|---|
 | 子系统 | MES（制造执行系统）· 设备配置管理 |
 | 核心 | 记忆增强的大模型幻觉抑制 |
-| 技术载体 | Pi（可扩展 agent harness，extensions / skills / packages） |
+| 技术载体 | Pi 插件体系（extensions / skills / packages） |
+| 插件划分 | 三层记忆 + 幻觉检测，各自独立成插件，通过 Pi package 分发 |
 | 主方向 | 方向二（Multi-Agents 平台，插件体系作为运行容器） |
 | Agent 选型 | 编码用 Pi（模型额度走 MiniMax Code），协同用 Multica |
 | 当前阶段 | 三层记忆与幻觉三分类的规格设计完成；代码骨架待实现 |
@@ -21,13 +22,32 @@ MES 场景里让 Agent 帮忙配置设备点位，模型经常编造参数、配
 
 本系统在 Harness 层面建三层记忆，让 Agent 生成前先检索依据、生成时标注来源、生成后校验支撑，把"没依据的内容"识别成疑似幻觉。
 
+## 插件体系设计
+
+整个系统按插件方式拆分，每个能力独立成 Pi extension，可单独替换、单独测试：
+
+| 插件 | 职责 | 对外接口 |
+|---|---|---|
+| `memory-knowledge` | 知识记忆的构建与检索 | `search(query, filters) -> chunks[]` |
+| `memory-episodic` | 情景记忆的归档与检索 | `similar(device_model, config) -> cases[]` |
+| `memory-working` | 工作记忆读写 | 复用 Pi session + 关键结果落盘 |
+| `hallucination-guard` | 来源标注校验与三分类判定 | `verify(config, sources) -> findings[]` |
+| `mes-config` | MES 设备配置管理 | 配置 CRUD + 版本 |
+
+插件之间通过标准接口通信，不直接依赖彼此的内部实现。打包成一个 Pi package，通过 npm 或 git 分发，其他项目也能复用。
+
+这样拆的好处：
+- 任何一层可以单独替换（比如把向量库从 A 换到 B）
+- 方便做消融实验（去掉某个插件看效果）
+- 符合"插件体系作为运行容器"的方向定位
+
 ## 三层记忆
 
 | 记忆层 | 存什么 | 技术实现 |
 |---|---|---|
-| 知识记忆 | 设备手册、协议规范、业务规则 | 向量检索（Pi extension） |
-| 情景记忆 | 历史配置、历史报错、历史工单 | 案例检索（Pi extension） |
-| 工作记忆 | 当前会话上下文 | Pi session |
+| 知识记忆 | 设备手册、协议规范、业务规则 | 向量检索（`memory-knowledge` 插件） |
+| 情景记忆 | 历史配置、历史报错、历史工单 | 案例检索（`memory-episodic` 插件） |
+| 工作记忆 | 当前会话上下文 | Pi session（`memory-working` 插件） |
 
 ## 幻觉抑制三步
 
