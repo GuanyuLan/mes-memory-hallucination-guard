@@ -72,11 +72,15 @@ MES 场景里让 Agent 帮忙配置设备点位，模型经常编造参数、配
 ```
 mes-memory-hallucination-guard/
 ├── README.md
+├── LICENSE
+├── package.json
+├── tsconfig.json
 ├── docs/                    设计文档
 │   ├── 01-选题与定位.md
 │   ├── 02-三层记忆设计.md
 │   ├── 03-幻觉检测三分类.md
-│   └── 04-实验方案.md
+│   ├── 04-实验方案.md
+│   └── 05-实施路线.md       阶段划分、衔接关系、关键环节与难点
 ├── src/
 │   ├── memory/              三层记忆实现
 │   ├── detection/           幻觉检测与三分类

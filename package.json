@@ -1,0 +1,26 @@
+{
+  "name": "mes-memory-hallucination-guard",
+  "version": "0.1.0",
+  "description": "基于 Pi 插件体系的工业互联网 MES 系统：记忆增强的大模型幻觉抑制",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "dev": "tsx src/index.ts"
+  },
+  "keywords": [
+    "mes",
+    "agent",
+    "hallucination",
+    "memory",
+    "pi-extension"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^2.1.0"
+  }
+}
