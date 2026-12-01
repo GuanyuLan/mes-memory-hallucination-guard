@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# 环境与密钥
+.env
+*.key
+*.pem
+
+# 数据与产物
+*.db
+*.sqlite
+*.sqlite3
+output/
+tmp/
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# 系统
+.DS_Store
+Thumbs.db
